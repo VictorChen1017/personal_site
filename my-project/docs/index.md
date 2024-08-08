@@ -19,8 +19,7 @@
 ## 聯繫方式
 
 - 主要聯絡方式
-    - email: 34106837.wf1@gmail.com  
-    - line: victorchen1899  
+    - email: victorchen.guanyu
     - [Linkdin](https://www.linkedin.com/in/%E5%86%A0%E7%BE%BD-%E9%99%B3-7554bb2bb/)
 
 - 其他相關粉專  

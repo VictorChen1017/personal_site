@@ -2,6 +2,7 @@ site_name: Victor's site
 site_url: https://homepage.ntu.edu.tw/~b10208021/
 theme:
   name: material # 主題
+  custom_dir: overrides
   palette:
     primary: cyan # 選單的顏色
     accent: teal

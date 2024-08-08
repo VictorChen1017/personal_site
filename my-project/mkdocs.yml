@@ -1,0 +1,51 @@
+site_name: Victor's site
+site_url: https://homepage.ntu.edu.tw/~b10208021/
+theme:
+  name: material # 主題
+  palette:
+    primary: cyan # 選單的顏色
+    accent: teal
+  features: # 設定導覽頁固定在上方
+    - navigation.instant #及時載入
+    - toc.follow
+    - toc.integrate # 內頁索引集成在導航欄中
+    - navigation.top # 顯示返回頂部按鈕
+    - navigation.tabs # 頂級索引固定在功能欄中
+    - navigation.tabs.sticky
+
+
+nav:
+    - Home: index.md
+    - 自我介紹: cv.md
+    - 統計、空分大補帖:
+      - 說明: coding_nav.md
+      - 空分補帖上: r_speatial_1.html
+      - 空分補帖下: r_speatial_2.html
+      - 統計補帖: ./assets/r_stat.html
+
+    - 作品集: collection.md
+    - 網站日誌: ./maintain/diary.md
+    - Blog: blog/index.md
+    - 測試專區:
+      - 測試專區說明: testing_nav.md
+      - 測試回到上一頁的panel: ./assets/test.html
+      - 測試擴展: ./assets/card.md
+      - notion網頁: ./assets/symbology.md
+
+
+extra_css:
+  - 'extra.css'
+
+plugins:
+  - blog:
+      blog_dir: blog
+      blog_toc: true
+      post_dir: "{blog}/articles"  # md文件應該存放的地方
+      post_date_format: medium
+      post_url_date_format: MMMM yyyy
+      post_excerpt_separator: <!-- more -->
+  
+markdown_extensions: 
+  - attr_list
+  - md_in_html
+

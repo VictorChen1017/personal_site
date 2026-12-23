@@ -1,1 +1,5 @@
-my-project/overrides
+node_modules/
+dist/
+.astro/
+test-results/
+dist-preview/

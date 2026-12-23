@@ -1,0 +1,170 @@
+# CV 全部條目。網站只顯示 show: true 的條目（主版＝「中文CV_2026」）。
+# 規則：
+#   - show: false 的條目中英兩版都不顯示（收著備用）。
+#   - 英文版：en 空白的條目或說明會自動略過，所以預留的英文不會誤顯示。
+#   - 日期一律 YYYY-MM。end: present ＝迄今；沒有 end ＝單一月份；多個月份用 dates: [..]。
+#   - section 只能是：education / research / work / programs / competitions / awards / skills / activities
+#   - 電話與住址不放進這個檔：repo 是公開的，show: false 也擋不住人直接讀檔。
+# 改完跑 npm run check，再看 /cv/ 和 /en/cv/ 兩頁。
+
+entries:
+  # ── 學歷 ──
+  - id: ntu-ms
+    section: education
+    title: { zh: 國立臺灣大學 地理環境資源學系 碩士, en: "M.S., Department of Geography, National Taiwan University" }
+    start: 2025-09
+    end: present
+    bullets:
+      - zh: 論文題目：以代理人基模型評估長照巴士調度策略
+        en: ""            # 預留，空白就不顯示
+    show: true
+    source: 2026中文
+  - id: ntu-bs
+    section: education
+    title: { zh: 國立臺灣大學 地理環境資源學系 學士, en: "B.S., Department of Geography, National Taiwan University" }
+    start: 2021-09
+    end: 2025-08
+    bullets:
+      - { zh: 輔系：地質科學系, en: "Minor: Geosciences" }
+    show: true
+    source: 2026中文
+
+  # ── 研究經歷 ──
+  - id: gcs-lab
+    section: research
+    title: { zh: 碩士生，臺大地理系 地理計算科學研究室, en: "" }   # 英文預留
+    start: 2025-04
+    end: present
+    show: true
+    source: 2026中文
+  - id: sinica-ra
+    section: research
+    title: { zh: 學生研究助理（含暑期實習），中研院地球所, en: "Research Assistant, Institute of Earth Sciences, Academia Sinica" }
+    start: 2023-07
+    end: 2025-01
+    bullets:
+      # 這兩項說明來自英文版 CV，主版沒有，先不顯示（中文是暫譯）
+      - { zh: 2024 年地質學會年會海報發表, en: "Poster presentation, 2024 Annual Conference of the Geological Society", show: false }
+      - { zh: 實驗室實習訓練，並協助建置教育資源平台, en: "Laboratory intern training; developed educational resource platforms", show: false }
+    show: true
+    source: 2026中文（說明來自英文cv）
+
+  # ── 工作經歷 ──
+  - id: topedia
+    section: work
+    title: { zh: 地理組講師，拓普國際教育事業, en: "Geography Instructor, Topedia International Education" }
+    start: 2024-10
+    end: present
+    bullets:
+      - { zh: 帶領國高中生進階人文地理與自然地理課程, en: "Lead advanced human and physical geography classes for secondary students" }
+      - { zh: 規劃並執行地理野外實察，引導學生進行田野觀察, en: "Plan and run geography field trips, guiding students in field observation" }
+    show: true
+    source: 2026中文
+  - id: dream-one
+    section: work
+    title: { zh: 實習生，夢想一號永續教育學院, en: "Intern, [機構英文名待確認]" }
+    start: 2026-06
+    end: 2026-09
+    show: true
+    source: 2026中文
+  - id: lyt-foundation
+    section: work
+    title: { zh: 企劃實習生，龍應台文化基金會, en: "Planning Intern, Lung Yingtai Cultural Foundation" }
+    start: 2024-06
+    end: 2025-01
+    bullets:
+      - { zh: 管理與更新官方網站，系統化整理十年講座紀錄檔案, en: "Maintained the official website and organized ten years of lecture archives" }
+    show: true
+    source: 2026中文
+
+  # ── 學術交流、計畫參與 ──
+  - id: ntu-pilot
+    section: programs
+    title: { zh: 臺大國際引水人計畫 海外見習團（日本福岡）, en: "" }   # 英文預留
+    start: 2026-07
+    show: true
+    source: 2026中文
+  - id: youth-trek
+    section: programs
+    title: { zh: 青年署 111 年青年壯遊臺灣－尋找感動地圖實踐計畫, en: "[計畫英文名待確認]" }
+    start: 2022-08
+    show: true
+    source: 2026中文
+
+  # ── 競賽經歷 ──
+  - id: nlsc-contest
+    section: competitions
+    title: { zh: 第五屆國土測繪圖資競賽 入選決選, en: "" }   # 英文預留
+    start: 2023-05
+    show: true
+    source: 2026中文
+  - id: wetland-contest
+    section: competitions
+    title: { zh: 我濕故我在－濕地社會設計競賽, en: "" }   # 英文預留
+    start: 2022-02
+    show: true
+    source: 2026中文
+
+  # ── 獎學金 ──
+  - id: ntu-encouragement
+    section: awards
+    title: { zh: 勵學獎學金，國立臺灣大學, en: "NTU Academic Encouragement Scholarship" }
+    start: 2025-12
+    show: true
+    source: 2026中文
+  - id: cos-travel
+    section: awards
+    title: { zh: 理學院推廣國際交流獎學金，國立臺灣大學理學院, en: "NTU College of Science Travel Grant and Scholarship" }
+    dates: [2024-07, 2023-06]
+    show: true
+    source: 2026中文
+  - id: chien-memorial
+    section: awards
+    title: { zh: 錢思亮先生紀念獎學金，國立臺灣大學, en: "Mr. Shih-Liang Chien Memorial Scholarship" }
+    start: 2023-12
+    show: true
+    source: 2026中文
+
+  # ── 技能 ──
+  - id: skill-gis
+    section: skills
+    title: { zh: 空間資料分析：QGIS、ArcGIS、WebGIS、Python、R, en: "Geospatial analysis: QGIS, ArcGIS, WebGIS, Python, R" }
+    show: true
+    source: 2026中文
+  - id: skill-lang
+    section: skills
+    title: { zh: 語言：中文（母語）、英文、日文（JLPT N2）, en: "Languages: Chinese (native), English, Japanese (JLPT N2)" }
+    show: true
+    source: 2026中文
+
+  # ── 其他版本的獨有條目（收著，不顯示）──
+  - id: geo-student-union
+    section: activities
+    title: { zh: 學術部長，臺大地理系學會, en: "Director of Academic Section, NTU Student Union of Dept. of Geography" }
+    start: 2022-10
+    end: 2023-06
+    bullets:
+      - { zh: 舉辦三場專業講座，首次發起並執行系所開放日，介紹研究室與學術資源, en: "Organized 3 professional lectures; initiated and ran the first-ever Department Open House" }
+    show: false
+    source: 英文cv
+  - id: toastmasters
+    section: activities
+    title: { zh: 公關副部長，臺大國際英文演講社, en: "Public Relations Deputy, NTU Toastmasters Club" }
+    start: 2022-09
+    end: 2023-01
+    bullets:
+      - { zh: 活動紀錄與存檔，經營官方粉絲專頁, en: "Documentation and archiving; managed official fan pages" }
+    show: false
+    source: 英文cv
+  - id: japan-hazard-fieldwork
+    section: programs
+    title: { zh: 日本防災海外實察, en: "Overseas Fieldwork for Natural Hazards, Japan" }
+    start: 2024-07
+    show: false
+    source: 英文cv
+  - id: europe-geomorph-trip
+    section: programs
+    title: { zh: 歐洲全球地形海外實察, en: "Overseas Field Trip for Global Geomorphology, Europe" }
+    start: 2023-06
+    show: false
+    source: 英文cv

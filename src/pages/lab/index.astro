@@ -1,0 +1,80 @@
+---
+// 趣味版首頁：電腦是桌面上的幾個視窗，手機是像素部落格
+import { getCollection } from 'astro:content';
+import LabLayout from '../../layouts/LabLayout.astro';
+import Win from '../../components/lab/Win.astro';
+import Me from '../../components/lab/Me.astro';
+import { site, u, forSite } from '../../lib/site';
+import { loadMusic, fmtRange } from '../../lib/music.mjs';
+
+const projects = forSite(await getCollection('projects'), 'lab');
+const latestPeriod = loadMusic()[0];
+const latest = latestPeriod ? { from: latestPeriod.from, to: latestPeriod.to, title: latestPeriod.songs[0].title } : null;
+const palette = ['#CFE8BF', '#CFE2F2', '#E4D8F0', '#F6E3C4', '#F2D0D0'];
+const squares = ['#7CC46A', '#6FB3E8', '#B79BD9', '#F2C94C', '#E8775A'];
+---
+<LabLayout current="home" home tasks={[{ label: '音樂時間軸', href: u('/lab/music/') }]}>
+  <Win title="讀我.txt" class="wide">
+    <div style="display:flex;gap:16px;align-items:center">
+      <div style="width:88px;height:88px;flex-shrink:0;border:3px solid var(--lab-blue);box-shadow:3px 3px 0 var(--lab-blue-deep);background:#fff;overflow:hidden"><Me size={88} /></div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <h1 class="big-title">{site.lab.title}</h1>
+        <p style="margin:0;font-size:15px;line-height:1.7" class="muted">{site.lab.intro}</p>
+      </div>
+    </div>
+  </Win>
+  {latest && (
+    <Win title="音樂時間軸.exe">
+      <div style="font-size:12px" class="muted">最新一筆　{fmtRange(latest.from, latest.to)}</div>
+      <div style="font-size:17px;font-weight:700">{latest.title}</div>
+      <div class="bar" aria-hidden="true"><span style="width:42%"></span></div>
+      <a href={u('/lab/music/')} style="align-self:flex-start;font-size:14px;font-weight:500;min-height:36px;display:flex;align-items:center">打開時間軸 →</a>
+    </Win>
+  )}
+  {projects.map((p, i) => (
+    <Win title={`${p.data.title}.exe`} href={u(`/lab/projects/${p.id}/`)} tags={p.data.tags}>
+      <div class="shot" style={`background:${palette[i % palette.length]}`}>
+        {p.data.cover ? <img src={p.data.cover.src} alt="" /> : '截圖（待補）'}
+      </div>
+      <div style="font-size:18px;font-weight:700">{p.data.title}</div>
+      <div style="font-size:14px" class="muted">{p.data.summary}</div>
+    </Win>
+  ))}
+
+  <Fragment slot="phone">
+    <div class="ph-title">{site.lab.title}<span class="ph-clock" data-clock>--:--</span></div>
+    <div class="ph-banner">
+      <a class="me" href={u('/lab/')}>
+        <span class="pic"><Me size={84} /></span>
+        <span><b>{site.nickname}</b><small>關於我</small></span>
+      </a>
+      <p>{site.lab.mobile_intro}</p>
+    </div>
+    <nav class="ph-tabs" aria-label="分頁">
+      <a href={u('/lab/')} aria-current="page">專案</a>
+      <a href={u('/lab/music/')}>音樂</a>
+      <a href={u('/lab/log/')}>日誌</a>
+    </nav>
+    <div class="ph-body">
+      <section class="box">
+        <div class="box-title">■ 專案</div>
+        {projects.map((p, i) => (
+          <a class="box-row" href={u(`/lab/projects/${p.id}/`)}>
+            <span class="sq" aria-hidden="true" style={`background:${squares[i % squares.length]}`}></span>
+            <span class="txt"><b>{p.data.title}</b><span>{p.data.summary}</span></span>
+            <span class="arrow" aria-hidden="true">▸</span>
+          </a>
+        ))}
+      </section>
+      {latest && (
+        <section class="box">
+          <div class="box-title">■ 代表那個時代的音樂</div>
+          <a class="box-row" href={u('/lab/music/')}>
+            <span class="txt"><span style="font-size:13px">{fmtRange(latest.from, latest.to)}</span><b>{latest.title}</b></span>
+            <span class="arrow" style="font-size:14px">打開時間軸 ▸</span>
+          </a>
+        </section>
+      )}
+    </div>
+  </Fragment>
+</LabLayout>

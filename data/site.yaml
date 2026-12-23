@@ -1,0 +1,17 @@
+# 網站共用資料：名字、一句介紹、聯絡方式。改這裡，兩個入口一起變。
+name: { zh: 陳冠羽, en: "Chen, Guan-Yu" }
+nickname: 冠羽            # 趣味版用
+tagline: 地理資訊・空間分析  # 側欄名字下方那行
+eyebrow: "CHEN, GUAN-YU・GIS & SPATIAL ANALYSIS"
+headline: 用地圖與模擬，看懂長照交通怎麼走
+intro: 臺大地理所碩士生，做 GIS 空間分析與代理人基模型，也在補習班教地理。
+contact:
+  email: victorchen.guanyu@gmail.com
+  github: https://github.com/VictorChen1017
+  linkedin: https://www.linkedin.com/in/%E5%86%A0%E7%BE%BD-%E9%99%B3-7554bb2bb/
+lab:
+  title: 冠羽的工作檯
+  intro: 這裡放我喜歡搓的東西，做好玩的，不一定完成。點一個視窗看介紹。
+  mobile_intro: 喜歡搓的東西都放這裡，做好玩的，不一定完成。
+  music_subtitle: 每個時期反覆聽的那首歌
+  music_since: 2015          # 年份抽屜從哪一年開始（近十年各一行，更早的併成一行；資料有更早的歌時會自動往前包）

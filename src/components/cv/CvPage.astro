@@ -1,0 +1,54 @@
+---
+// CV 頁（中英共用）。資料來自 data/cv.yaml，顯示規則在 src/lib/cv.mjs。
+import ProLayout from '../../layouts/ProLayout.astro';
+import { loadCv, checkCv, cvView } from '../../lib/cv.mjs';
+import { site, u } from '../../lib/site';
+interface Props { lang: 'zh' | 'en' }
+const { lang } = Astro.props;
+const cv = loadCv();
+const errors = checkCv(cv);
+if (errors.length) throw new Error(`data/cv.yaml 檢查沒過：\n- ${errors.join('\n- ')}`);
+const sections = cvView(cv, lang);
+const zh = lang === 'zh';
+const { email, github, linkedin } = site.contact;
+const pdf = u(zh ? '/cv/chen-guanyu-cv-zh.pdf' : '/cv/chen-guanyu-cv-en.pdf');
+---
+<ProLayout title={zh ? 'CV' : 'CV (English)'} current="cv" lang={zh ? 'zh-Hant' : 'en'}
+  description={zh ? `${site.name.zh} 的履歷` : `Curriculum vitae of ${site.name.en}`}>
+  <div class="wrap narrow" data-cv-lang={lang}>
+    <header class="cv-head">
+      <div class="eyebrow">CURRICULUM VITAE</div>
+      <h1 class="h1" style="font-size:clamp(32px,6vw,48px)">{zh ? site.name.zh : site.name.en}</h1>
+      <div class="cv-bar">
+        <div class="cv-contact">
+          <a href={`mailto:${email}`}>{email}</a>
+          <a href={github}>GitHub</a>
+          {linkedin && <a href={linkedin}>LinkedIn</a>}
+        </div>
+        <div class="cv-tools">
+          <nav class="lang-tabs" aria-label={zh ? '語言' : 'Language'}>
+            <a href={u('/cv/')} lang="zh-Hant" aria-current={zh ? 'page' : undefined}>中文</a>
+            <a href={u('/en/cv/')} lang="en" aria-current={zh ? undefined : 'page'}>English</a>
+          </nav>
+          <a class="pdf-link" href={pdf}>{zh ? '下載 PDF（中文）' : 'Download PDF (English)'} ↓</a>
+        </div>
+      </div>
+    </header>
+    {sections.map((sec) => (
+      <section class="cv-section" data-section={sec.key}>
+        <h2>{sec.title}</h2>
+        <div class="cv-items">
+          {sec.items.map((it) => (
+            <div class="cv-item" data-cv-id={it.id}>
+              <div class="cv-item-top">
+                <span class="cv-item-title">{it.title}</span>
+                {it.time && <span class="cv-time">{it.time}</span>}
+              </div>
+              {it.bullets.length > 0 && <ul class="cv-bullets">{it.bullets.map((b) => <li>{b}</li>)}</ul>}
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</ProLayout>

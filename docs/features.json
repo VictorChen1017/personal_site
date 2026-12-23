@@ -1,0 +1,145 @@
+{
+  "說明": "功能清單。只能改 status 和 evidence，不能刪改項目或驗證方式。status：通過 / 部分 / 未通過 / 寫好未跑 / 等你處理",
+  "features": [
+    {
+      "id": "F01",
+      "name": "建立 repo 與 Astro 骨架",
+      "verify": "npm run build 結束碼為 0，產出首頁檔",
+      "status": "部分",
+      "evidence": "2026-12-20 雲端建置 16 頁、結束碼 0；尚未推上 repo"
+    },
+    {
+      "id": "F02",
+      "name": "六種格式的欄位規格",
+      "verify": "每種一篇範例能建置；故意缺 title 的測試範例讓建置失敗，並印出檔名與欄位",
+      "status": "通過",
+      "evidence": "npm run test:negative 6 項全過（缺 title、欄位拼錯、缺主圖、音樂重疊、順序顛倒、CV 日期格式）"
+    },
+    {
+      "id": "F03",
+      "name": "GitHub Actions 自動部署",
+      "verify": "workflow 全部通過；根網址回應 200",
+      "status": "寫好未跑",
+      "evidence": ".github/workflows/deploy.yml 已寫，等推送核准"
+    },
+    {
+      "id": "F04",
+      "name": "專業版版型與抽屜側邊欄",
+      "verify": "自動版面測試：375 px 寬時側邊欄預設收起、按鈕可開關；1280 px 寬時固定顯示",
+      "status": "寫好未跑",
+      "evidence": "tests/layout.mjs 已寫；雲端環境不能下載瀏覽器，會在 GitHub Actions 跑"
+    },
+    {
+      "id": "F05",
+      "name": "深色模式",
+      "verify": "自動測試：預設跟隨系統、切換後重新整理仍保留；無障礙檢查沒有嚴重的對比問題",
+      "status": "寫好未跑",
+      "evidence": "同 F04；色碼照定稿（對比 ≥ 4.5:1），自動對比檢查還沒加"
+    },
+    {
+      "id": "F06",
+      "name": "沿用舊底稿的側邊欄配色",
+      "verify": "tokens.css 的色碼和舊底稿 CSS 逐色比對一致",
+      "status": "通過",
+      "evidence": "12-20 改定地景土色，不再等底稿；tokens.css 與定稿說明色碼一致"
+    },
+    {
+      "id": "F07",
+      "name": "視覺範本圖",
+      "verify": "做 2 到 3 張範本圖，由你選定",
+      "status": "通過",
+      "evidence": "設計定稿畫布 8 張，12-20 定稿"
+    },
+    {
+      "id": "F08",
+      "name": "作品頁：台灣旅遊護照",
+      "verify": "頁面建置成功、圖片零 404；github 留空時不出現連結",
+      "status": "部分",
+      "evidence": "頁面建置、壞連結 0；兩張成就報表截圖已放（12-20）；主圖、狀態、期間、角色、技術待補"
+    },
+    {
+      "id": "F09",
+      "name": "開發日誌掛在作品下",
+      "verify": "兩篇測試日誌依日期由新到舊出現在作品頁",
+      "status": "部分",
+      "evidence": "功能已做；目前只有一篇 draft 範例，還沒有真的日誌"
+    },
+    {
+      "id": "F10",
+      "name": "長文、研究、地圖作品的列表與內頁",
+      "verify": "各一篇範例能建置並出現在列表",
+      "status": "部分",
+      "evidence": "研究有一篇（論文，內文待補）；長文、地圖作品只有 draft 範例，列表顯示「還沒有」"
+    },
+    {
+      "id": "F11",
+      "name": "sites 分流",
+      "verify": "只標 lab 的範例不出現在專業版任何頁面與 sitemap",
+      "status": "通過",
+      "evidence": "check-dist：3 個只標 lab 的專案沒有出現在專業版"
+    },
+    {
+      "id": "F12",
+      "name": "趣味版入口與 noindex",
+      "verify": "/lab/ 每頁都有 noindex；不在 sitemap 與 robots.txt；專業版只有一處連到 /lab/",
+      "status": "通過",
+      "evidence": "check-dist：6 頁都有 noindex、sitemap 與 robots 沒有 lab、每頁最多一處入口"
+    },
+    {
+      "id": "F13",
+      "name": "專業版 SEO",
+      "verify": "sitemap 列出所有專業版頁面；每頁有標題、描述與分享預覽資訊",
+      "status": "部分",
+      "evidence": "sitemap 9 個網址、每頁有標題描述與 og 資訊；分享預覽圖還沒做"
+    },
+    {
+      "id": "F14",
+      "name": "CV 中文網頁",
+      "verify": "主版條目全部出現；show: false 的條目一筆都不出現",
+      "status": "通過",
+      "evidence": "check-dist：顯示 16 筆、略過 4 筆"
+    },
+    {
+      "id": "F15",
+      "name": "CV 英文網頁",
+      "verify": "英文空白的四項不出現；其餘條目和中文版一一對應",
+      "status": "通過",
+      "evidence": "check-dist：顯示 12 筆（16 筆扣掉研究室、引水人見習、兩項競賽）"
+    },
+    {
+      "id": "F16",
+      "name": "CV PDF 中英兩份",
+      "verify": "Actions 產出兩份 PDF；文字可選取並含姓名；各不超過 2 頁；下載連結有效",
+      "status": "寫好未跑",
+      "evidence": "scripts/build-cv-pdf.mjs 已寫，需要瀏覽器，會在 GitHub Actions 跑"
+    },
+    {
+      "id": "F17",
+      "name": "聯絡資訊",
+      "verify": "網頁有 Email、LinkedIn、GitHub；建置結果搜不到電話號碼與住址",
+      "status": "通過",
+      "evidence": "側欄與 CV 有三項；check-dist 電話住址 0 筆"
+    },
+    {
+      "id": "F18",
+      "name": "一篇一資料夾的圖片",
+      "verify": "md 用相對路徑引用的圖都能顯示；壞連結檢查為 0",
+      "status": "通過",
+      "evidence": "台灣旅遊護照兩張截圖用相對路徑引用，建置成 webp，壞連結檢查 0"
+    },
+    {
+      "id": "F19",
+      "name": "AGENTS.md 與架構文件",
+      "verify": "新開一個 AI 工作階段只讀 AGENTS.md 新增一篇範例，npm run check 通過；architecture.md 列到每個頁面檔",
+      "status": "部分",
+      "evidence": "兩份已寫，architecture.md 列到全部頁面檔；還沒讓另一個 AI 實測"
+    },
+    {
+      "id": "F20",
+      "name": "Search Console 與 sitemap 提交",
+      "verify": "你驗證網站後，Search Console 顯示 sitemap 已讀取",
+      "status": "等你處理",
+      "evidence": "上線後才做"
+    }
+  ]
+}

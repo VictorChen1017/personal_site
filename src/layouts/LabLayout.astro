@@ -1,0 +1,156 @@
+---
+// 趣味版版型：電腦是復古桌面（左側圖示、右側視窗、底部工作列與「出發」選單），
+// 手機（< 760px）是像素部落格風（標題列、內容、底部兩顆軟鍵）。每頁 noindex。
+import { getCollection } from 'astro:content';
+import Seo from '../components/Seo.astro';
+import { site, u, forSite } from '../lib/site';
+import '../styles/lab.css';
+interface Props { title?: string; description?: string; current: string; tasks?: { label: string; href: string }[]; home?: boolean }
+const { title, description, current, tasks = [], home = false } = Astro.props;
+const projects = forSite(await getCollection('projects'), 'lab');
+const icons = [
+  { key: 'home', label: '全部專案', href: u('/lab/'), color: '#F2C94C' },
+  { key: 'music', label: '音樂時間軸', href: u('/lab/music/'), color: '#E88FB0' },
+  { key: 'log', label: '開發日誌', href: u('/lab/log/'), color: '#F4F1E8' },
+  { key: 'pro', label: '回專業版', href: u('/'), color: '#C9C2B5' },
+];
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <Seo title={title ? `${title}｜${site.lab.title}` : site.lab.title} description={description ?? site.lab.intro} noindex />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" />
+  </head>
+  <body>
+    <a class="skip" href="#lab-content">跳到內容</a>
+
+    <!-- 電腦：桌面 -->
+    <div class="desk">
+      <div class="desk-area">
+        <nav class="icons" aria-label="桌面圖示">
+          {icons.map((i) => (
+            <a class="icon" href={i.href} aria-current={i.key === current ? 'page' : undefined}>
+              <i aria-hidden="true" style={`background:${i.color}`}></i>{i.label}
+            </a>
+          ))}
+        </nav>
+        <main id="lab-content" class:list={[home ? 'windows' : 'single']}>
+          <slot />
+        </main>
+      </div>
+    </div>
+    <footer class="taskbar">
+      <button type="button" class="go-btn" data-start aria-haspopup="true" aria-expanded="false" aria-controls="start-menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg>出發
+      </button>
+      {tasks.map((t) => <a class="task" href={t.href}>{t.label}</a>)}
+      <span class="clock" data-clock aria-hidden="true">--:--</span>
+    </footer>
+
+    <!-- 手機：像素部落格 -->
+    <div class="phone">
+      <slot name="phone" />
+      <div class="softkeys">
+        {home
+          ? <button type="button" class="bevel" data-start aria-haspopup="true" aria-expanded="false" aria-controls="start-menu">出發</button>
+          : <a class="bevel" href={u('/lab/')}>← 返回</a>}
+        <button type="button" class="bevel" data-start aria-haspopup="true" aria-expanded="false" aria-controls="start-menu">選單</button>
+      </div>
+    </div>
+
+    <div id="start-menu" class="start-menu" hidden>
+      <div class="head">{site.lab.title}</div>
+      <nav aria-label="出發選單">
+        <a href={u('/lab/')}>工作檯首頁</a>
+        <a href={u('/lab/music/')}>代表那個時代的音樂</a>
+        <a href={u('/lab/log/')}>開發日誌</a>
+        <hr />
+        {projects.map((p) => <a href={u(`/lab/projects/${p.id}/`)}>{p.data.title}</a>)}
+        <hr />
+        <a href={u('/')}>回專業版</a>
+      </nav>
+    </div>
+
+    <script is:inline>
+      (function () {
+        // 時鐘
+        function tick() {
+          var d = new Date();
+          var s = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+          document.querySelectorAll('[data-clock]').forEach(function (el) { el.textContent = s; });
+        }
+        tick(); setInterval(tick, 20000);
+        // 出發選單
+        var menu = document.getElementById('start-menu');
+        var btns = document.querySelectorAll('[data-start]');
+        var opener = null;
+        function setOpen(open, btn) {
+          menu.hidden = !open;
+          btns.forEach(function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+          if (open) { opener = btn; var a = menu.querySelector('a'); if (a) a.focus(); }
+          else if (opener) opener.focus();
+        }
+        btns.forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); setOpen(menu.hidden, b); }); });
+        document.addEventListener('click', function (e) { if (!menu.hidden && !menu.contains(e.target)) setOpen(false); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) setOpen(false); });
+      })();
+    </script>
+    <script is:inline>
+      // 電腦版：拖動視窗標題列移動視窗，雙擊標題列回到原位
+      (function () {
+        var mq = matchMedia('(min-width: 760px)');
+        var front = null;
+        document.querySelectorAll('.desk .win-title').forEach(function (h) {
+          var w = h.closest('.win, .browser'); if (!w) return;
+          var x = 0, y = 0, sx, sy, ox, oy, r, moved = false, id = null;
+          h.addEventListener('pointerdown', function (e) {
+            if (!mq.matches || e.button !== 0 || e.target.closest('a, button')) return;
+            e.preventDefault(); id = e.pointerId; h.setPointerCapture(id);
+            sx = e.clientX; sy = e.clientY; ox = x; oy = y; r = w.getBoundingClientRect(); moved = false;
+            if (front && front !== w) front.classList.remove('on-top');
+            w.classList.add('on-top'); front = w;
+          });
+          h.addEventListener('pointermove', function (e) {
+            if (e.pointerId !== id) return;
+            var dx = e.clientX - sx, dy = e.clientY - sy;
+            if (!moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+            moved = true;
+            dx = Math.min(Math.max(dx, 80 - r.right), innerWidth - 80 - r.left);
+            dy = Math.min(Math.max(dy, -r.top), innerHeight - 90 - r.top);
+            x = ox + dx; y = oy + dy;
+            w.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+          });
+          // 左右邊緣拉動調整寬度
+          ['l', 'r'].forEach(function (side) {
+            var g = document.createElement('div'); g.className = 'rz rz-' + side; g.setAttribute('aria-hidden', 'true'); w.appendChild(g);
+            var gid = null, gx, gw, gox;
+            g.addEventListener('pointerdown', function (e) {
+              if (!mq.matches || e.button !== 0) return;
+              e.preventDefault(); e.stopPropagation(); gid = e.pointerId; g.setPointerCapture(gid);
+              gx = e.clientX; gw = w.offsetWidth; gox = x;
+              if (front && front !== w) front.classList.remove('on-top');
+              w.classList.add('on-top'); front = w;
+            });
+            g.addEventListener('pointermove', function (e) {
+              if (e.pointerId !== gid) return;
+              var dx = e.clientX - gx; moved = true;
+              var nw = Math.min(Math.max(side === 'r' ? gw + dx : gw - dx, 320), innerWidth - 40);
+              w.style.width = nw + 'px'; w.style.maxWidth = 'none';
+              if (side === 'l') { x = gox + gw - nw; w.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
+            });
+            function gend(e) { if (e.pointerId === gid) gid = null; }
+            g.addEventListener('pointerup', gend); g.addEventListener('pointercancel', gend);
+          });
+          function end(e) { if (e.pointerId === id) id = null; }
+          h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+          w.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+          h.addEventListener('dblclick', function (e) { if (e.target.closest('a, button')) return; x = y = 0; w.style.transform = ''; w.style.width = ''; w.style.maxWidth = ''; });
+        });
+        var desk = document.querySelector('.desk');
+        if (desk) desk.addEventListener('dragstart', function (e) { if (e.target.closest && e.target.closest('.win-title')) e.preventDefault(); });
+      })();
+    </script>
+  </body>
+</html>

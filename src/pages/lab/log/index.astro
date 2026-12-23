@@ -1,0 +1,30 @@
+---
+// 趣味版開發日誌列表（所有標了 lab 的專案的日誌）
+import LabLayout from '../../../layouts/LabLayout.astro';
+import Win from '../../../components/lab/Win.astro';
+import { u, ymd } from '../../../lib/site';
+import { devlogsFor } from '../../../lib/devlogs';
+const logs = await devlogsFor('lab');
+---
+<LabLayout title="開發日誌" current="log" tasks={[{ label: '開發日誌', href: u('/lab/log/') }]}>
+  <Win title="開發日誌.txt" closeHref={u('/lab/')}>
+    <h1 class="big-title">開發日誌</h1>
+    {logs.length ? logs.map((x) => (
+      <a href={u(`/lab/log/${x.projectId}/${x.slug}/`)}>{ymd(x.log.data.date)}　{x.project.data.title}：{x.log.data.title}</a>
+    )) : <p class="muted" style="margin:0">還沒有日誌</p>}
+  </Win>
+  <Fragment slot="phone">
+    <div class="ph-title">開發日誌</div>
+    <nav class="ph-tabs" aria-label="分頁">
+      <a href={u('/lab/')}>專案</a><a href={u('/lab/music/')}>音樂</a><a href={u('/lab/log/')} aria-current="page">日誌</a>
+    </nav>
+    <div class="ph-body">
+      <section class="box">
+        <div class="box-title">■ 開發日誌</div>
+        {logs.length ? logs.map((x) => (
+          <a class="box-row" href={u(`/lab/log/${x.projectId}/${x.slug}/`)}><span class="txt"><span>{ymd(x.log.data.date)}・{x.project.data.title}</span><b>{x.log.data.title}</b></span><span class="arrow">▸</span></a>
+        )) : <p class="muted" style="margin:0;padding:12px">還沒有日誌</p>}
+      </section>
+    </div>
+  </Fragment>
+</LabLayout>

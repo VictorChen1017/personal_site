@@ -1,0 +1,14 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticlePage from '../../components/ArticlePage.astro';
+import { u, forSite } from '../../lib/site';
+export async function getStaticPaths() {
+  return forSite(await getCollection('research'), 'pro').map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const facts: [string, string][] = [['類型', d.kind], ['狀態', d.status], ['作者', d.authors.join('、')]];
+if (d.venue) facts.push(['單位', d.venue]);
+---
+<ArticlePage title={d.title} summary={d.summary} date={d.date} section="研究" sectionHref={u('/research/')} current="research" facts={facts}><Content /></ArticlePage>

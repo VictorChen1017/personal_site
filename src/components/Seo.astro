@@ -1,0 +1,21 @@
+---
+// 每頁的 <head> 資訊：標題、描述、分享預覽、canonical。趣味版加 noindex。
+import { site } from '../lib/site';
+interface Props { title?: string; description?: string; noindex?: boolean; lang?: string }
+const { title, description, noindex = false } = Astro.props;
+const fullTitle = title ? `${title}｜${site.name.zh}` : `${site.name.zh}｜${site.tagline}`;
+const desc = description ?? site.intro;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={desc} />
+{noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={desc} />
+<meta property="og:type" content="website" />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content="zh_TW" />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />

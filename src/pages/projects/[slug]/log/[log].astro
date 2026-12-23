@@ -1,0 +1,23 @@
+---
+// 開發日誌內頁（專業版）
+import { render } from 'astro:content';
+import ProLayout from '../../../../layouts/ProLayout.astro';
+import { u, ymd } from '../../../../lib/site';
+import { devlogsFor } from '../../../../lib/devlogs';
+
+export async function getStaticPaths() {
+  return (await devlogsFor('pro')).map((x) => ({ params: { slug: x.projectId, log: x.slug }, props: x }));
+}
+const { log, project } = Astro.props;
+const { Content } = await render(log);
+---
+<ProLayout title={`${log.data.title}｜${project.data.title}`} current="projects">
+  <article class="wrap narrow">
+    <header class="hero">
+      <div class="eyebrow"><a href={u(`/projects/${project.id}/`)} style="text-decoration:none">{project.data.title}</a>　/　開發日誌</div>
+      <h1 class="h1" style="font-size:clamp(28px,5vw,44px)">{log.data.title}</h1>
+      <div class="meta">{ymd(log.data.date)}{log.data.version && `・v${log.data.version}`}</div>
+    </header>
+    <section class="prose"><Content /></section>
+  </article>
+</ProLayout>

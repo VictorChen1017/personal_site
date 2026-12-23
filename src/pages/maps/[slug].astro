@@ -1,0 +1,18 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticlePage from '../../components/ArticlePage.astro';
+import { u, forSite } from '../../lib/site';
+export async function getStaticPaths() {
+  return forSite(await getCollection('maps'), 'pro').map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const facts: [string, string][] = [];
+if (d.tools.length) facts.push(['工具', d.tools.join('、')]);
+if (d.data_sources.length) facts.push(['資料來源', d.data_sources.join('、')]);
+---
+<ArticlePage title={d.title} summary={d.summary} date={d.date} section="地圖作品" sectionHref={u('/maps/')} current="maps" facts={facts} image={d.image} imageAlt={d.title}>
+  {d.interactive && <p><a href={d.interactive}>打開互動地圖 →</a></p>}
+  <Content />
+</ArticlePage>

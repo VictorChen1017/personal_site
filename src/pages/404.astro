@@ -1,0 +1,13 @@
+---
+import ProLayout from '../layouts/ProLayout.astro';
+import { u } from '../lib/site';
+---
+<ProLayout title="找不到頁面" current="">
+  <div class="wrap narrow">
+    <header class="hero">
+      <div class="eyebrow">404</div>
+      <h1 class="h1">這一頁不在這裡</h1>
+      <p class="lead">可能是網址打錯，或內容已經搬家。<a href={u('/')}>回首頁 →</a></p>
+    </header>
+  </div>
+</ProLayout>

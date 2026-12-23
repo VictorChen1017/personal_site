@@ -1,0 +1,16 @@
+---
+// 趣味版的視窗：藍色光澤標題列＋三顆裝飾鈕。給 href 就整個視窗變連結；給 closeHref 則 ✕ 是真的連結。
+interface Props { title: string; href?: string; closeHref?: string; class?: string; tags?: string[] }
+const { title, href, closeHref, class: cls = '', tags } = Astro.props;
+const Tag = href ? 'a' : 'section';
+---
+<Tag class:list={['win', cls]} href={href} data-tags={tags?.join(',')}>
+  <div class="win-title">
+    <span class="t">{title}</span>
+    <span class="win-btns">
+      <span aria-hidden="true"></span><span aria-hidden="true"></span>
+      {closeHref ? <a class="x" href={closeHref} aria-label="關閉，回工作檯">✕</a> : <span class="x" aria-hidden="true">✕</span>}
+    </span>
+  </div>
+  <div class="win-body"><slot /></div>
+</Tag>

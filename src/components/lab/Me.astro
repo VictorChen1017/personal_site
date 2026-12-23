@@ -1,0 +1,8 @@
+---
+// 趣味版的大頭貼（data 來源：src/assets/avatar-lab.png）
+import { Image } from 'astro:assets';
+import avatar from '../../assets/avatar-lab.png';
+interface Props { size: number }
+const { size } = Astro.props;
+---
+<Image src={avatar} alt="冠羽的大頭貼" width={size * 2} height={size * 2} loading="eager" />

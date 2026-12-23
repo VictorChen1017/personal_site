@@ -1,0 +1,85 @@
+---
+// 專業版版型：每頁共用的 <head>、手機頂列、側欄（抽屜）、頁尾。
+// 頁尾的「◦」是整個專業版唯一通往趣味版的入口，刻意做得不起眼。
+import Seo from '../components/Seo.astro';
+import Sidebar from '../components/Sidebar.astro';
+import { site, u } from '../lib/site';
+import '../styles/tokens.css';
+import '../styles/pro.css';
+interface Props { title?: string; description?: string; current: string; lang?: string }
+const { title, description, current, lang = 'zh-Hant' } = Astro.props;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <Seo title={title} description={description} />
+    <script is:inline>
+      // 深色模式：先看使用者上次的選擇，沒有就跟隨系統。放在 head 裡避免閃白。
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" />
+  </head>
+  <body>
+    <a class="skip" href="#content">跳到內容</a>
+    <header class="topbar">
+      <button type="button" data-drawer-open aria-label="開啟選單" aria-controls="sidebar" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
+      <span class="tb-name">{site.name.zh}</span>
+      <button type="button" class="tb-theme" data-theme-toggle aria-label="切換深色模式">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>
+      </button>
+    </header>
+    <div class="shell">
+      <Sidebar current={current} />
+      <button type="button" class="scrim" data-drawer-close aria-label="關閉選單" tabindex="-1"></button>
+      <main id="content" class="main">
+        <slot />
+        <div class="wrap" style="margin-top:56px">
+          <footer class="site-foot">
+            <span>© {new Date().getFullYear()} {site.name.zh}</span>
+            <a class="hidden-door" href={u('/lab/')} aria-label="工作檯" title="工作檯">◦</a>
+          </footer>
+        </div>
+      </main>
+    </div>
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        // 深色模式切換：記住選擇
+        function label() {
+          var dark = root.dataset.theme === 'dark';
+          document.querySelectorAll('[data-theme-label]').forEach(function (el) { el.textContent = dark ? '淺色模式' : '深色模式'; });
+          document.querySelectorAll('[data-theme-toggle]').forEach(function (el) { el.setAttribute('aria-pressed', dark ? 'true' : 'false'); });
+        }
+        label();
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            root.dataset.theme = next;
+            try { localStorage.setItem('theme', next); } catch (e) {}
+            label();
+          });
+        });
+        // 手機抽屜：開、點暗處或按 Esc 關
+        var openBtn = document.querySelector('[data-drawer-open]');
+        function setOpen(open) {
+          document.body.classList.toggle('drawer-open', open);
+          if (openBtn) openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (open) { var c = document.querySelector('.drawer-close'); if (c) c.focus(); }
+          else if (openBtn && getComputedStyle(openBtn).display !== 'none') openBtn.focus();
+        }
+        if (openBtn) openBtn.addEventListener('click', function () { setOpen(true); });
+        document.querySelectorAll('[data-drawer-close]').forEach(function (el) { el.addEventListener('click', function () { setOpen(false); }); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) setOpen(false); });
+      })();
+    </script>
+  </body>
+</html>

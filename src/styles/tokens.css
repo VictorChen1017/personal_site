@@ -1,0 +1,36 @@
+/* 專業版配色：地景土色（設計定稿）。字色對背景的對比都 ≥ 4.5:1，改色前先量對比。 */
+:root {
+  --sidebar: #4A3B2F;
+  --sidebar-text: #F6F1E7;
+  --sidebar-muted: #D9CFC3;
+  --sidebar-link: #EFE7DC;
+  --sidebar-line: #7A6A5C;
+  --sidebar-avatar: #6A5848;
+  --bg: #FBF8F3;
+  --text: #2A2420;
+  --text-2: #4F4740;
+  --text-3: #6B6157;
+  --accent: #A4552F;
+  --accent-hover: #7A3E22;
+  --line: #E6DDD0;
+  --rule: #2A2420;
+  --slot: #EFE5D8;
+  --font-sans: 'Noto Sans TC', system-ui, -apple-system, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --sidebar: #120E0B;
+  --sidebar-avatar: #3A322B;
+  --sidebar-line: #4A4038;
+  --bg: #1A1613;
+  --text: #EDE6DC;
+  --text-2: #C9BEB1;
+  --text-3: #A89C8E;
+  --accent: #E0A07A;
+  --accent-hover: #F0BC9C;
+  --line: #3A322B;
+  --rule: #EDE6DC;
+  --slot: #2E2722;
+  color-scheme: dark;
+}

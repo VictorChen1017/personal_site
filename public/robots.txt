@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://victorchen1017.github.io/personal_site/sitemap-index.xml

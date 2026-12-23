@@ -1,0 +1,7 @@
+---
+import { getCollection } from 'astro:content';
+import ListPage from '../../components/ListPage.astro';
+import { u, forSite } from '../../lib/site';
+const items = forSite(await getCollection('maps'), 'pro').map((e) => ({ title: e.data.title, summary: e.data.summary, date: e.data.date, href: u(`/maps/${e.id}/`), meta: e.data.tools.join('、') }));
+---
+<ListPage title="地圖作品" eyebrow="MAPS" current="maps" items={items} emptyText="還沒有地圖作品" />

@@ -1,0 +1,28 @@
+---
+// 作品、研究、地圖作品、長文共用的列表頁
+import ProLayout from '../layouts/ProLayout.astro';
+import { ymd } from '../lib/site';
+interface Item { title: string; summary: string; date: Date; href: string; meta?: string }
+interface Props { title: string; eyebrow: string; current: string; items: Item[]; emptyText?: string }
+const { title, eyebrow, current, items, emptyText = '還沒有文章' } = Astro.props;
+---
+<ProLayout title={title} current={current}>
+  <div class="wrap narrow">
+    <header class="hero">
+      <div class="eyebrow">{eyebrow}</div>
+      <h1 class="h1">{title}</h1>
+    </header>
+    <div class="list">
+      {items.length ? items.map((it) => (
+        <a class="list-item" href={it.href}>
+          <span class="when">{ymd(it.date)}</span>
+          <span class="what">
+            <span class="card-title">{it.title}</span>
+            <p>{it.summary}</p>
+            {it.meta && <span class="meta">{it.meta}</span>}
+          </span>
+        </a>
+      )) : <p class="empty">{emptyText}</p>}
+    </div>
+  </div>
+</ProLayout>

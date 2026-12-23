@@ -1,0 +1,24 @@
+---
+// 趣味版開發日誌內頁
+import { render } from 'astro:content';
+import LabLayout from '../../../../layouts/LabLayout.astro';
+import Win from '../../../../components/lab/Win.astro';
+import { u, ymd } from '../../../../lib/site';
+import { devlogsFor } from '../../../../lib/devlogs';
+export async function getStaticPaths() {
+  return (await devlogsFor('lab')).map((x) => ({ params: { project: x.projectId, log: x.slug }, props: x }));
+}
+const { log, project } = Astro.props;
+const { Content } = await render(log);
+---
+<LabLayout title={log.data.title} current="log">
+  <Win title={`${project.data.title}／日誌.txt`} closeHref={u('/lab/log/')}>
+    <h1 class="big-title">{log.data.title}</h1>
+    <p class="muted" style="margin:0">{ymd(log.data.date)}{log.data.version && `・v${log.data.version}`}</p>
+    <div class="lab-prose"><Content /></div>
+  </Win>
+  <Fragment slot="phone">
+    <div class="ph-title">{log.data.title}</div>
+    <div class="ph-body"><section class="box"><div class="box-title">■ {ymd(log.data.date)}</div><div style="padding:12px" class="lab-prose"><Content /></div></section></div>
+  </Fragment>
+</LabLayout>

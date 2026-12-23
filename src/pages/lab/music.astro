@@ -1,0 +1,306 @@
+---
+// 代表那個時代的音樂：電腦是桌面上開的舊瀏覽器＋2000 年代部落格；手機是像素卡片＋年份抽屜。
+// 資料：data/music.yaml。建置時檢查（src/lib/music.mjs），沒過就停下來並指出是哪兩首。
+// 本機預覽（npm run dev）會多出「調整 ↑↓」欄和檢查結果框，用來試換位置；正式網站不顯示。
+import LabLayout from '../../layouts/LabLayout.astro';
+import Me from '../../components/lab/Me.astro';
+import { site, u } from '../../lib/site';
+import { loadMusic, checkMusic, fmtRange, cleanLink, LINKS } from '../../lib/music.mjs';
+
+const songs = loadMusic();
+const errors = checkMusic(songs);
+if (errors.length) throw new Error(`data/music.yaml 檢查沒過：\n- ${errors.join('\n- ')}`);
+
+const dev = import.meta.env.DEV;
+const nowYear = new Date().getFullYear();
+const topYear = Math.max(nowYear, ...songs.map((p) => Number(String(p.from).slice(0, 4))));
+const minYear = Math.min(...songs.map((p) => Number(String(p.from).slice(0, 4))));
+// 「更早」一路包到資料裡最早的年份，site.yaml 的 music_since 只能再往前，不會把歌藏起來
+const since = Math.min(Number(site.lab.music_since ?? topYear - 9), minYear);
+const recentYears = Array.from({ length: Math.min(10, topYear - since + 1) }, (_, i) => topYear - i);
+const earliest = recentYears[recentYears.length - 1];
+const older = since < earliest ? { from: since, to: earliest - 1 } : null;
+// 每個時期一列；每首歌只帶要顯示的欄位，連結拿掉分享追蹤參數
+const rows = songs.map((p) => ({
+  from: String(p.from),
+  toKey: p.to == null ? '9999-12' : String(p.to),
+  range: fmtRange(p.from, p.to),
+  note: p.note,
+  songs: p.songs.map((s) => ({
+    title: s.title,
+    artist: s.artist,
+    source: s.source,
+    links: Object.entries(LINKS).filter(([k]) => s[k]).map(([k, v]) => ({ label: v.label, href: cleanLink(s[k]) })),
+  })),
+}));
+const songCount = rows.reduce((n, r) => n + r.songs.length, 0);
+const subtitle = `～＊ ${site.lab.title}・${site.lab.music_subtitle} ＊～`;
+---
+<LabLayout title="代表那個時代的音樂" current="music" tasks={[{ label: '代表那個時代的音樂', href: u('/lab/music/') }]}>
+  <div class="browser">
+    <div class="win-title" style="font-size:16px">
+      <span class="t">代表那個時代的音樂 - 網頁瀏覽器</span>
+      <span class="win-btns"><span aria-hidden="true"></span><span aria-hidden="true"></span><a class="x" href={u('/lab/')} aria-label="關閉，回工作檯">✕</a></span>
+    </div>
+    <div class="menubar" aria-hidden="true"><span>檔案(F)</span><span>編輯(E)</span><span>檢視(V)</span><span>我的最愛(A)</span><span>工具(T)</span><span>說明(H)</span></div>
+    <div class="addrbar">
+      <a class="bevel" href={u('/lab/')} style="min-height:30px">← 上一頁</a>
+      <span aria-hidden="true">網址(D)</span>
+      <div class="addr" aria-hidden="true">http://冠羽的工作檯/music.htm</div>
+      <span class="go-small" aria-hidden="true">移至</span>
+    </div>
+    <div class="blog-bg">
+      <div class="blog">
+        <header class="blog-banner">
+          <a class="blog-me" href={u('/lab/')}>
+            <span class="pic"><Me size={132} /></span>
+            <span class="nm"><b>{site.nickname}</b><span>關於我</span></span>
+          </a>
+          <div class="blog-head">
+            <h1>代表那個時代的音樂</h1>
+            <div class="sub">{subtitle}</div>
+          </div>
+        </header>
+        <nav class="blog-nav" aria-label="部落格選單">
+          <a href={u('/lab/')} style="font-weight:700">首頁</a>
+          <a href={u('/lab/')}>專案</a>
+          <a href={u('/lab/log/')}>開發日誌</a>
+          <span class="off">留言板（不開放）</span>
+          <a href={u('/')} class="right">回專業版</a>
+        </nav>
+        <div class="blog-main">
+          <aside class="years" data-years aria-label="年份分類">
+            <div class="box-head">年份分類<button type="button" class="bevel" data-years-toggle aria-label="收合年份抽屜" aria-expanded="true">◀</button></div>
+            <div class="years-list">
+              <a href="#" data-year="all" aria-current="true">‧ 全部</a>
+              {recentYears.map((y) => <a href={`#y${y}`} data-year={y}>‧ {y} 年</a>)}
+              {older && <a href={`#y${older.from}-${older.to}`} data-year={`${older.from}-${older.to}`} class="older">‧ 更早（{older.from}–{older.to}）▸</a>}
+            </div>
+          </aside>
+          <button type="button" class="years-closed" data-years-open aria-label="打開年份抽屜" hidden>年份 ▶</button>
+          <main class="blog-content">
+            <div class="notice">★ 公告：每個時期反覆聽的歌，上面新、下面舊，共 {songCount} 首 ★</div>
+            {dev && <div role="status" class="check-box ok" data-check>檢查結果：時期由新到舊，順序正確。（本機預覽限定：按 ↑ ↓ 試換位置，真的要換請改 data/music.yaml）</div>}
+            <section class="tl">
+              <div class="tl-title">■ 音樂時間軸</div>
+              <div class="tl-head">
+                <div class="c-when">時期</div><div class="c-song">歌曲</div><div class="c-link head-link">連結</div>{dev && <div class="c-adj">調整</div>}
+              </div>
+              <div data-rows>
+                {rows.map((r, i) => (
+                  <div class="tl-row" data-from={r.from} data-to={r.toKey} style={i % 2 ? 'background:#F3F0E6' : ''}>
+                    <div class="tl-line">
+                      <div class="c-when"><span data-range>{r.range}</span>{r.note && <span class="period-note">{r.note}</span>}</div>
+                      <div class="c-songs">
+                        {r.songs.map((s) => (
+                          <div class="song-line">
+                            <div class="c-song"><div class="song">{s.title}</div><div class="artist">{s.artist}{s.source && `・${s.source}`}</div></div>
+                            <div class="c-link">
+                              {s.links.map((l) => <a class="bevel" href={l.href}>{l.label}</a>)}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      {dev && <div class="c-adj"><button type="button" class="bevel sq44" data-move="-1" aria-label="往上移">↑</button><button type="button" class="bevel sq44" data-move="1" aria-label="往下移">↓</button></div>}
+                    </div>
+                    <div class="warn" data-warn hidden></div>
+                  </div>
+                ))}
+              </div>
+              <p class="empty-year" data-empty hidden>這段時間還沒有歌。</p>
+            </section>
+          </main>
+        </div>
+        <footer class="blog-foot">Copyright © {new Date().getFullYear()} {site.nickname}．建議使用 1024×768 解析度瀏覽 ^_^</footer>
+      </div>
+    </div>
+    <div class="statusbar" aria-hidden="true"><span>完成</span><span>網際網路</span></div>
+  </div>
+
+  <Fragment slot="phone">
+    <div class="ph-title">代表那個時代的音樂<a href={u('/lab/')} aria-label="關閉，回工作檯" style="margin-left:auto;width:40px;height:32px;border:1px solid #fff;background:linear-gradient(180deg,#E8775A,#C8401F);color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none">✕</a></div>
+    <div class="ph-banner" style="display:block">
+      <div style="font-size:24px;font-weight:900;color:var(--lab-banner-text);text-shadow:2px 2px 0 #fff">代表那個時代的音樂</div>
+      <div style="font-size:14px;color:#1F4E8C;margin-top:4px">{site.lab.music_subtitle}</div>
+    </div>
+    <nav class="ph-tabs" aria-label="分頁">
+      <a href={u('/lab/')}>專案</a><a href={u('/lab/music/')} aria-current="page">音樂</a><a href={u('/lab/log/')}>日誌</a>
+    </nav>
+    <div class="ph-body" style="background:#E8E4D4">
+      <div class="ph-yearbar">
+        <button type="button" class="bevel" data-ph-years aria-expanded="false" aria-controls="ph-years" style="font-weight:700;min-height:44px">☰ 年份</button>
+        <div class="ph-filter" data-ph-label>全部（{since}–{topYear}）</div>
+      <div id="ph-years" class="box" hidden>
+        <div class="years-list">
+          <a href="#" data-year="all">‧ 全部</a>
+          {recentYears.map((y) => <a href={`#y${y}`} data-year={y}>‧ {y} 年</a>)}
+          {older && <a href={`#y${older.from}-${older.to}`} data-year={`${older.from}-${older.to}`}>‧ 更早（{older.from}–{older.to}）</a>}
+        </div>
+      </div>
+      </div>
+      {rows.map((r, i) => (
+        <>
+        {(i === 0 || rows[i - 1].from.slice(0, 4) !== r.from.slice(0, 4)) && (
+          <div class="ph-year-head" data-year-head id={`ph-y${r.from.slice(0, 4)}`}>■ {r.from.slice(0, 4)} 年</div>
+        )}
+        <div class="box ph-song" data-from={r.from} data-to={r.toKey}>
+          <div class="box-title" style="font-size:14px;padding:3px 8px">{r.range}{r.note && `・${r.note}`}</div>
+          {r.songs.map((s) => (
+            <div class="ph-song-line">
+              <div style="font-size:16px;font-weight:700">{s.title}</div>
+              <div style="font-size:14px" class="muted">{s.artist}{s.source && `・${s.source}`}</div>
+              {s.links.length > 0 && (
+                <div style="display:flex;gap:6px;margin-top:8px">
+                  {s.links.map((l) => <a class="bevel" style="flex:1" href={l.href}>{l.label}</a>)}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        </>
+      ))}
+      <p class="muted" data-ph-empty hidden>這段時間還沒有歌。</p>
+    </div>
+  </Fragment>
+</LabLayout>
+
+<script is:inline define:vars={{ dev, topYear, since }}>
+  (function () {
+    // 年份篩選：一首歌的期間碰到那一年就顯示
+    function match(el, key) {
+      if (key === 'all') return true;
+      var parts = String(key).split('-');
+      var a = parts[0] + '-01', b = (parts[1] || parts[0]) + '-12';
+      return el.dataset.from <= b && el.dataset.to >= a;
+    }
+    function apply(key, label) {
+      var shown = 0;
+      document.querySelectorAll('.tl-row').forEach(function (el) { var ok = match(el, key); el.hidden = !ok; if (ok) shown++; });
+      var e = document.querySelector('[data-empty]'); if (e) e.hidden = shown > 0;
+      var ps = 0;
+      document.querySelectorAll('.ph-song').forEach(function (el) { var ok = match(el, key); el.hidden = !ok; if (ok) ps++; });
+      var pe = document.querySelector('[data-ph-empty]'); if (pe) pe.hidden = ps > 0;
+      document.querySelectorAll('[data-year-head]').forEach(function (h) { h.hidden = key !== 'all'; });
+      window.scrollTo(0, 0);
+      document.querySelectorAll('[data-year]').forEach(function (a) { if (a.dataset.year === String(key)) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      var l = document.querySelector('[data-ph-label]'); if (l) l.textContent = label;
+    }
+    document.querySelectorAll('[data-year]').forEach(function (a) {
+      a.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var k = a.dataset.year;
+        apply(k, k === 'all' ? '全部（' + since + '–' + topYear + '）' : a.textContent.replace(/[‧▸\s]/g, ''));
+        var pl = document.getElementById('ph-years'); if (pl && !pl.hidden) { pl.hidden = true; document.querySelector('[data-ph-years]').setAttribute('aria-expanded', 'false'); }
+      });
+    });
+    // 電腦版年份抽屜收合
+    var aside = document.querySelector('[data-years]'), openBtn = document.querySelector('[data-years-open]');
+    document.querySelector('[data-years-toggle]').addEventListener('click', function () { aside.hidden = true; openBtn.hidden = false; openBtn.focus(); });
+    openBtn.addEventListener('click', function () { aside.hidden = false; openBtn.hidden = true; document.querySelector('[data-years-toggle]').focus(); });
+    // 手機年份抽屜
+    var pb = document.querySelector('[data-ph-years]'), pl = document.getElementById('ph-years');
+    pb.addEventListener('click', function () { pl.hidden = !pl.hidden; pb.setAttribute('aria-expanded', pl.hidden ? 'false' : 'true'); });
+
+    if (!dev) return;
+    // 本機預覽限定：↑↓ 試換位置，並用和建置相同的規則檢查
+    var box = document.querySelector('[data-rows]'), status = document.querySelector('[data-check]');
+    function check() {
+      var rows = Array.prototype.slice.call(box.children), bad = 0;
+      rows.forEach(function (r) { var w = r.querySelector('[data-warn]'); w.hidden = true; w.textContent = ''; r.classList.remove('bad'); });
+      function warn(r, m) { var w = r.querySelector('[data-warn]'); w.hidden = false; w.textContent = (w.textContent ? w.textContent + '；' : '※ ') + m; r.classList.add('bad'); }
+      for (var i = 0; i + 1 < rows.length; i++) {
+        var a = rows[i].dataset, b = rows[i + 1].dataset;
+        if (b.from > a.from) { warn(rows[i], '比下面那個時期還舊，順序顛倒'); warn(rows[i + 1], '比上面那個時期還新，順序顛倒'); }
+      }
+      rows.forEach(function (r) { if (r.classList.contains('bad')) bad++; });
+      status.className = 'check-box ' + (bad ? 'bad' : 'ok');
+      status.textContent = bad ? '檢查結果：有 ' + bad + ' 個時期順序顛倒，紅框標出來了。上面要新、下面要舊。' : '檢查結果：時期由新到舊，順序正確。';
+    }
+    box.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-move]'); if (!btn) return;
+      var row = btn.closest('.tl-row'), d = Number(btn.dataset.move);
+      if (d < 0 && row.previousElementSibling) box.insertBefore(row, row.previousElementSibling);
+      if (d > 0 && row.nextElementSibling) box.insertBefore(row.nextElementSibling, row);
+      check(); btn.focus();
+    });
+  })();
+</script>
+
+<style is:global>
+  .browser { border: 3px solid var(--lab-blue); border-radius: 8px 8px 0 0; box-shadow: 4px 4px 0 rgba(0,0,0,.28); background: var(--lab-face); overflow: hidden; }
+  .menubar { display: flex; gap: 18px; padding: 5px 12px; font-size: 15px; color: #222; border-bottom: 1px solid #ACA899; }
+  .addrbar { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 15px; color: #222; border-bottom: 1px solid #ACA899; }
+  .addr { flex: 1; min-width: 0; background: #fff; border: 1px solid #7F9DB9; padding: 4px 8px; font-family: 'Courier New', monospace; overflow: hidden; white-space: nowrap; }
+  .go-small { min-height: 30px; padding: 0 12px; display: flex; align-items: center; background: var(--lab-go); color: #fff; border: 1px solid #1F6B1F; font-weight: 700; }
+  .blog-bg { font-size: 16px; color: #222; background-color: #E8E4D4; background-image: linear-gradient(45deg, #DED9C6 25%, transparent 25%, transparent 75%, #DED9C6 75%), linear-gradient(45deg, #DED9C6 25%, transparent 25%, transparent 75%, #DED9C6 75%); background-size: 16px 16px; background-position: 0 0, 8px 8px; padding: 24px 12px; }
+  .blog { max-width: 1080px; margin: 0 auto; background: #fff; border: 3px solid var(--lab-blue); box-shadow: 6px 6px 0 var(--lab-blue-deep); }
+  .blog a { color: #0033CC; } .blog a:hover { color: #CC0000; }
+  .blog-banner { min-height: 228px; position: relative; background: var(--lab-banner); border-bottom: 3px solid var(--lab-blue); display: flex; align-items: center; padding: 16px 200px 16px 28px; }
+  .blog-me { position: absolute; right: 28px; top: 16px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: #0E1E33 !important; }
+  .blog-me .pic { width: 132px; height: 132px; border: 3px solid var(--lab-blue); box-shadow: 4px 4px 0 var(--lab-blue-deep); background: #fff; overflow: hidden; display: block; }
+  .blog-me .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .blog-me .nm { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+  .blog-me .nm b { font-size: 30px; font-weight: 900; line-height: 1.1; color: #0E1E33; }
+  .blog-me .nm span { font-size: 15px; color: #1F2A38; }
+  .blog-head { color: var(--lab-banner-text); }
+  .blog-head h1 { margin: 0; font-size: 42px; font-weight: 900; letter-spacing: .05em; text-shadow: 2px 2px 0 #fff; line-height: 1.2; }
+  .blog-head .sub { font-size: 17px; margin-top: 10px; color: #1F4E8C; text-shadow: 1px 1px 0 #fff; }
+  .blog-nav { background: linear-gradient(180deg, #fff, #ECE9D8); border-bottom: 3px solid var(--lab-blue); display: flex; flex-wrap: wrap; font-size: 17px; }
+  .blog-nav a, .blog-nav .off { padding: 0 22px; min-height: 48px; display: flex; align-items: center; border-right: 2px solid #ACA899; color: #222 !important; text-decoration: none; }
+  .blog-nav .off { color: #666 !important; }
+  .blog-nav .right { margin-left: auto; border-right: 0; border-left: 2px solid #ACA899; }
+  .blog-main { display: flex; gap: 14px; padding: 14px; }
+  .years { flex: 0 0 200px; align-self: flex-start; border: 3px solid var(--lab-blue); box-shadow: inset 1px 1px 0 #fff, 4px 4px 0 var(--lab-blue-deep); background: var(--lab-paper); }
+  .years[hidden] { display: none; }
+  .box-head { background: var(--lab-title); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.5); font-weight: 700; padding: 4px 4px 4px 12px; font-size: 18px; display: flex; align-items: center; }
+  .box-head .bevel { margin-left: auto; width: 44px; min-height: 36px; font-size: 15px; box-shadow: none; text-shadow: none; }
+  .years-list { padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; font-size: 16px; }
+  .years-list a { padding: 6px 0; }
+  .years-list a[aria-current='true'] { font-weight: 700; color: #CC0000; }
+  .years-list .older { color: #555 !important; }
+  .years-closed { flex: 0 0 44px; align-self: flex-start; min-height: 160px; background: linear-gradient(90deg, #4A93F2, #1A52BC); color: #fff; border: 3px solid var(--lab-blue); box-shadow: 4px 4px 0 var(--lab-blue-deep); font: inherit; font-weight: 700; font-size: 16px; writing-mode: vertical-rl; letter-spacing: .3em; cursor: pointer; }
+  .years-closed[hidden] { display: none; }
+  .blog-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .notice { background: #FFFBE0; border: 2px dashed #B38F00; padding: 8px 12px; color: #5A4500; }
+  .check-box { border: 3px solid #2E7D32; box-shadow: 4px 4px 0 var(--lab-blue-deep); background: #EEF8EE; padding: 10px 12px; line-height: 1.6; }
+  .check-box.bad { border-color: #CC0000; background: #FFF0F0; }
+  .tl { border: 3px solid var(--lab-blue); box-shadow: inset 1px 1px 0 #fff, 4px 4px 0 var(--lab-blue-deep); }
+  .tl-title { background: var(--lab-title); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.5); font-weight: 700; padding: 8px 12px; font-size: 20px; }
+  .tl-head, .tl-line { display: flex; align-items: center; }
+  .tl-head { background: var(--lab-face); border-bottom: 2px solid var(--lab-blue); font-weight: 700; font-size: 15px; color: #12346B; }
+  .tl-head > div { padding: 8px 12px; border-right: 2px solid #C9C3AE; }
+  .tl-head > div:last-child { border-right: 0; }
+  .tl-row { border-bottom: 2px solid #C9C3AE; background: #fff; }
+  .tl-row.bad { background: #FFE8E8 !important; }
+  .tl-row[hidden] { display: none; }
+  .tl-line > div { padding: 12px; border-right: 2px solid #DDD8C4; align-self: stretch; display: flex; align-items: center; }
+  .tl-line > div:last-child { border-right: 0; }
+  .c-when { flex: 0 0 170px; font-weight: 700; color: #12346B; flex-direction: column; align-items: flex-start !important; justify-content: center; gap: 4px; }
+  .period-note { font-weight: 400; font-size: 14px; color: #444; }
+  .tl-line > .c-songs { flex: 1; min-width: 0; padding: 0; flex-direction: column; align-items: stretch; }
+  .song-line { display: flex; align-items: center; border-bottom: 1px dashed #DDD8C4; }
+  .song-line:last-child { border-bottom: 0; }
+  .song-line > div { padding: 10px 12px; }
+  .song-line .c-link { border-left: 2px solid #DDD8C4; align-self: stretch; display: flex; align-items: center; flex-wrap: wrap; }
+  .head-link { flex: 0 0 240px !important; }
+  .ph-song-line { padding: 8px 10px; border-bottom: 1px dashed #DDD8C4; }
+  .ph-song-line:last-child { border-bottom: 0; }
+  @media (max-width: 1100px) { .song-line { flex-wrap: wrap; } .song-line .c-link { border-left: 0; flex: 1 1 100%; padding-top: 0; } .head-link { display: none !important; } }
+  .c-song { flex: 1; min-width: 0; flex-direction: column; align-items: flex-start !important; justify-content: center; gap: 2px; }
+  .c-link { flex: 0 0 240px; gap: 6px; }
+  .c-adj { flex: 0 0 110px; gap: 4px; }
+  .song { font-size: 18px; font-weight: 700; }
+  .artist { font-size: 15px; color: #555; }
+  .sq44 { width: 44px; min-height: 44px; padding: 0; }
+  .tl .bevel { color: #222 !important; font-size: 15px; }
+  .warn { padding: 0 12px 10px 12px; color: #CC0000; font-size: 15px; font-weight: 700; }
+  .warn[hidden] { display: none; }
+  .empty-year { margin: 0; padding: 12px; color: #555; }
+  .blog-foot { border-top: 3px solid var(--lab-blue); background: var(--lab-face); padding: 10px; text-align: center; font-size: 14px; color: #444; }
+  .statusbar { display: flex; justify-content: space-between; padding: 3px 10px; font-size: 12px; color: #222; border-top: 1px solid #ACA899; }
+  .ph-filter { flex: 1; background: #fff; border: 2px solid #7F9DB9; display: flex; align-items: center; padding: 0 10px; min-height: 44px; font-size: 15px; }
+  .ph-song[hidden], #ph-years[hidden], .ph-year-head[hidden] { display: none; }
+  .ph-yearbar { position: sticky; top: 48px; z-index: 15; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #E8E4D4; margin: -12px -12px 0; padding: 10px 12px; border-bottom: 2px solid #C9C3AE; }
+  .ph-yearbar #ph-years { flex: 1 1 100%; max-height: 50vh; overflow-y: auto; }
+  .ph-year-head { font-weight: 900; font-size: 18px; color: #0E3A75; padding: 6px 2px 0; text-shadow: 1px 1px 0 #fff; }
+</style>

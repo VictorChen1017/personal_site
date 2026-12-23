@@ -1,0 +1,24 @@
+---
+// 長文、研究、地圖作品共用的內頁
+import { Image } from 'astro:assets';
+import ProLayout from '../layouts/ProLayout.astro';
+import { ymd } from '../lib/site';
+interface Props { title: string; summary: string; date: Date; section: string; sectionHref: string; current: string; facts?: [string, string][]; image?: any; imageAlt?: string }
+const { title, summary, date, section, sectionHref, current, facts = [], image, imageAlt = '' } = Astro.props;
+---
+<ProLayout title={title} description={summary} current={current}>
+  <article class="wrap" style="gap:40px">
+    <header style="display:flex;flex-direction:column;gap:18px">
+      <div class="eyebrow"><a href={sectionHref} style="text-decoration:none">{section}</a>　/　{ymd(date)}</div>
+      <h1 class="h1" style="font-size:clamp(30px,5.5vw,52px)">{title}</h1>
+      <p class="lead">{summary}</p>
+      {facts.length > 0 && (
+        <div class="facts">
+          {facts.map(([k, v]) => <div><div class="k">{k}</div><div>{v}</div></div>)}
+        </div>
+      )}
+    </header>
+    {image && <div class="slot" style="aspect-ratio:auto"><Image src={image} alt={imageAlt} widths={[640, 1280]} sizes="(max-width: 900px) 100vw, 940px" /></div>}
+    <section class="prose"><slot /></section>
+  </article>
+</ProLayout>

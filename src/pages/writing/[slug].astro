@@ -1,0 +1,13 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticlePage from '../../components/ArticlePage.astro';
+import { u, ymd, forSite } from '../../lib/site';
+export async function getStaticPaths() {
+  return forSite(await getCollection('writing'), 'pro').map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+<ArticlePage title={d.title} summary={d.summary} date={d.date} section="長文" sectionHref={u('/writing/')} current="writing"
+  facts={d.updated ? [['更新', ymd(d.updated)]] : []}><Content /></ArticlePage>

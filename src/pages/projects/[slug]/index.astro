@@ -1,0 +1,51 @@
+---
+// 專案頁：大標、一句說明、狀態／期間／角色／技術、主圖、內文、開發日誌
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import ProLayout from '../../../layouts/ProLayout.astro';
+import { u, ymd, ymStr, forSite } from '../../../lib/site';
+import { devlogsFor } from '../../../lib/devlogs';
+
+export async function getStaticPaths() {
+  return forSite(await getCollection('projects'), 'pro').map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const logs = (await devlogsFor('pro')).filter((x) => x.projectId === entry.id);
+---
+<ProLayout title={d.title} description={d.summary} current="projects">
+  <article class="wrap" style="gap:40px">
+    <header style="display:flex;flex-direction:column;gap:18px">
+      <div class="eyebrow"><a href={u('/projects/')} style="text-decoration:none">作品</a>　/　PROJECT</div>
+      <h1 class="h1" style="font-size:clamp(32px,6vw,56px)">{d.title}</h1>
+      <p class="lead" style="font-size:19px">{d.summary}</p>
+      <div class="facts">
+        <div><div class="k">狀態</div><div>{d.status}</div></div>
+        <div><div class="k">期間</div><div>{ymStr(d.period.start)} – {ymStr(d.period.end)}</div></div>
+        <div><div class="k">角色</div><div>{d.role}</div></div>
+        <div><div class="k">技術</div><div>{d.stack.length ? d.stack.join('、') : '—'}</div></div>
+      </div>
+      {(d.links.demo || d.links.github) && (
+        <div class="actions">
+          {d.links.demo && <a href={d.links.demo}>打開網站 →</a>}
+          {d.links.github && <a href={d.links.github} style="color:var(--text-3)">GitHub 原始碼</a>}
+        </div>
+      )}
+    </header>
+    <div class="slot">
+      {d.cover ? <Image src={d.cover} alt={`${d.title} 主圖`} widths={[640, 1280]} sizes="(max-width: 900px) 100vw, 940px" /> : <span>主圖（待補）</span>}
+    </div>
+    <section class="prose"><Content /></section>
+    <section style="display:flex;flex-direction:column;gap:4px;border-top:2px solid var(--rule);padding-top:16px">
+      <div class="label" style="margin-bottom:8px">開發日誌</div>
+      {logs.length ? logs.map((x) => (
+        <a class="devlog-row" href={u(`/projects/${entry.id}/log/${x.slug}/`)}>
+          <span class="when">{ymd(x.log.data.date)}{x.log.data.version && `・v${x.log.data.version}`}</span>
+          <span class="t">{x.log.data.title}</span>
+          <span class="go">問題・修法・學到什麼 →</span>
+        </a>
+      )) : <p class="empty">還沒有開發日誌</p>}
+    </section>
+  </article>
+</ProLayout>

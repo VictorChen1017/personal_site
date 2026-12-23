@@ -1,0 +1,60 @@
+---
+// 趣味版專案頁：一個大視窗，裡面是介紹、連結、開發日誌
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import LabLayout from '../../../layouts/LabLayout.astro';
+import Win from '../../../components/lab/Win.astro';
+import { u, ymd, ymStr, forSite } from '../../../lib/site';
+import { devlogsFor } from '../../../lib/devlogs';
+
+export async function getStaticPaths() {
+  return forSite(await getCollection('projects'), 'lab').map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const logs = (await devlogsFor('lab')).filter((x) => x.projectId === entry.id);
+---
+{/* 電腦與手機共用同一份內容，手機版套像素方框 */}
+<LabLayout title={d.title} description={d.summary} current="home" tasks={[{ label: d.title, href: u(`/lab/projects/${entry.id}/`) }]}>
+  <Win title={`${d.title}.exe`} closeHref={u('/lab/')}>
+    <h1 class="big-title">{d.title}</h1>
+    <p style="margin:0;font-size:16px" class="muted">{d.summary}</p>
+    <p style="margin:0;font-size:14px" class="muted">{d.status}・{ymStr(d.period.start)} – {ymStr(d.period.end) || '現在'}{d.stack.length > 0 && `・${d.stack.join('、')}`}</p>
+    {(d.links.demo || d.links.github) && (
+      <p style="margin:0;display:flex;gap:8px;flex-wrap:wrap">
+        {d.links.demo && <a class="bevel" href={d.links.demo}>打開 ▸</a>}
+        {d.links.github && <a class="bevel" href={d.links.github}>GitHub</a>}
+      </p>
+    )}
+    {d.cover && <Image src={d.cover} alt={`${d.title} 截圖`} widths={[480, 960]} sizes="(max-width: 760px) 100vw, 900px" />}
+    <div class="lab-prose"><Content /></div>
+    <h2 style="font-size:18px;margin-top:8px">開發日誌</h2>
+    {logs.length ? logs.map((x) => <a href={u(`/lab/log/${entry.id}/${x.slug}/`)}>{ymd(x.log.data.date)}　{x.log.data.title}</a>) : <p class="muted" style="margin:0">還沒有日誌</p>}
+  </Win>
+
+  <Fragment slot="phone">
+    <div class="ph-title">{d.title}<a href={u('/lab/')} aria-label="關閉，回工作檯" style="margin-left:auto;width:40px;height:32px;border:1px solid #fff;background:linear-gradient(180deg,#E8775A,#C8401F);color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none">✕</a></div>
+    <div class="ph-body">
+      <section class="box">
+        <div class="box-title">■ {d.title}</div>
+        <div style="padding:12px;display:flex;flex-direction:column;gap:8px">
+          <p style="margin:0" class="muted">{d.summary}</p>
+          {(d.links.demo || d.links.github) && (
+            <p style="margin:0;display:flex;gap:8px">
+              {d.links.demo && <a class="bevel" href={d.links.demo}>打開 ▸</a>}
+              {d.links.github && <a class="bevel" href={d.links.github}>GitHub</a>}
+            </p>
+          )}
+          <div class="lab-prose"><Content /></div>
+        </div>
+      </section>
+      <section class="box">
+        <div class="box-title">■ 開發日誌</div>
+        {logs.length ? logs.map((x) => (
+          <a class="box-row" href={u(`/lab/log/${entry.id}/${x.slug}/`)}><span class="txt"><span>{ymd(x.log.data.date)}</span><b>{x.log.data.title}</b></span><span class="arrow">▸</span></a>
+        )) : <p class="muted" style="margin:0;padding:12px">還沒有日誌</p>}
+      </section>
+    </div>
+  </Fragment>
+</LabLayout>

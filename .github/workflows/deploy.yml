@@ -1,0 +1,56 @@
+# 推到 main 就自動檢查、建置、印 CV PDF、跑版面測試，全部通過才部署到 GitHub Pages。
+# 任何一步失敗，網站就停在上一版。
+# 第一次使用：repo 的 Settings → Pages → Source 選「GitHub Actions」。
+name: 建置並部署
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 檢查 CV 與音樂資料
+        run: npm run check:data
+      - name: 建置（同時檢查六種格式的欄位）
+        run: npm run build
+      - name: 安裝無頭瀏覽器
+        run: npx playwright install --with-deps chromium
+      - name: 印 CV PDF（中、英）
+        run: npm run cv:pdf
+      - name: 建置結果檢查（壞連結、noindex、sitemap、電話住址、CV）
+        run: npm run check:dist
+        env:
+          REQUIRE_CV_PDF: '1'
+      - name: 版面測試（手機抽屜、深色模式、趣味版）
+        run: npm run test:layout
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -62,3 +62,10 @@
 - 時期起迄同一個月只顯示一次：src/lib/music.mjs 加 fmtRange，音樂頁與趣味版首頁改用它。
 - 預覽頁上曾直接加了「電腦版拖動視窗、拉邊緣調寬」，原始碼沒有；已補回 src/layouts/LabLayout.astro（script）與 src/styles/lab.css，之後建置不會把它蓋掉。
 - 同日稍後：Victor 給了剩下 12 首的連結，2024.4 以後每首都有 YouTube 和 Spotify。〈失業男子〉歌手依 Spotify 改為葉樹茵；〈少年遊〉Spotify 是優客李林原版；〈告別／不要告別〉Spotify 放劉文正〈不要告別〉（他說沒有原版）；〈-ERROR〉YouTube 是町田ちま翻唱、〈ペンタトニック〉YouTube 是 syudou × 須田景凪版。
+
+## 2026-12-23 推上 GitHub
+- Victor 說可以先推。repo VictorChen1017/personal_site 推送前和 12-20 備份同一版（a967428）；新網站推到 main（0d00371、222a3d8），舊 MkDocs 檔案留在 git 歷史。
+- 問題：Actions 第一次在「安裝無頭瀏覽器」失敗，ubuntu-latest 已是 26.04，Playwright 1.57 不支援。修正：build 固定 runs-on: ubuntu-24.04，第二次建置全部通過。
+- 部署那步 404：repo 是私人的、GitHub Pages 還沒開。這邊的 GitHub 權限不能改 Pages 設定，要 Victor 自己改（repo 改公開或用 Pro、Pages 來源選 GitHub Actions），再重跑。
+- check-dist 的住址比對原本寫了真實地址片段，推之前改成通用規則（手機、+886、「路／街…號」），原始碼不再出現地址。
+- Victor 改成公開、Pages 來源選 GitHub Actions 後重跑部署成功，網站上線：https://victorchen1017.github.io/personal_site/ （首頁、音樂頁、中文 CV PDF 都打得開）。
